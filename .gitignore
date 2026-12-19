@@ -56,3 +56,4 @@ pdb/
 ts/src/.vs/
 
 ts/src/task_force_radio_plugin.sln.DotSettings.user
+build/

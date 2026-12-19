@@ -1,0 +1,20 @@
+# The real Windows TeamSpeak 3 client with the real TFAR plugin, under Wine on Box64 (ARM host).
+FROM ghcr.io/sonroyaalmerol/steamcmd-arm64:latest
+USER root
+RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates curl xz-utils 7zip sqlite3 espeak-ng xvfb imagemagick \
+      pulseaudio pulseaudio-utils gcc-mingw-w64-x86-64 fonts-dejavu-core \
+      libxi6 libxcursor1 libxinerama1 libxcomposite1 libxrandr2 libegl1 libgl1 libgl1-mesa-dri libfreetype6 libfontconfig1 libpulse0 libgnutls30t64 && rm -rf /var/lib/apt/lists/* \
+ && mkdir -p /opt/wine && curl -fsSL https://github.com/Kron4ek/Wine-Builds/releases/download/11.0/wine-11.0-amd64-wow64.tar.xz \
+  | tar xJ -C /opt/wine --strip-components=1
+ARG TS3=3.6.2
+RUN curl -fsSL -o /tmp/c.exe https://files.teamspeak-services.com/releases/client/$TS3/TeamSpeak3-Client-win64-$TS3.exe \
+ && 7z x -y -o/ts3 /tmp/c.exe >/dev/null && rm -r /tmp/c.exe /ts3/html/teamspeak5_intro
+COPY build/gh/task_force_radio_win64/TFAR_win64.dll /ts3/plugins/
+COPY ts/radio-sounds /ts3/plugins/radio-sounds
+COPY tools/ts6-compat/fakegame.c tools/ts6-compat/plugin-client.sh /
+RUN x86_64-w64-mingw32-gcc -O2 -Wall -o /fakegame.exe /fakegame.c && useradd -m ts && chown -R ts /ts3
+USER ts
+ENV USER=ts HOME=/home/ts WINEPREFIX=/home/ts/.wine WINEARCH=win64 WINEDLLOVERRIDES="mscoree,mshtml=" WINEDEBUG=-all TRACY_NO_INVARIANT_CHECK=1 BOX64_NOBANNER=1 BOX64_LOG=0 BOX64_DYNAREC_STRONGMEM=1
+RUN xvfb-run -a true 2>/dev/null; box64 /opt/wine/bin/wine wineboot -i; box64 /opt/wine/bin/wineserver -w
+ENTRYPOINT []
+CMD ["bash", "/plugin-client.sh"]
