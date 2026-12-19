@@ -348,6 +348,13 @@ void Teamspeak::_onClientMoved(TSServerID serverConnectionHandlerID, TSClientID 
         auto clientNickname = getClientNickname(serverConnectionHandlerID, clientID);
         if (clientNickname.empty()) return;
         TFAR::getInstance().onTeamspeakClientJoined(serverConnectionHandlerID, clientID, clientNickname);
+
+        //He missed the VOLUME command we sent when we started talking. Without it he can't hear us until we start talking again.
+        const auto clientDataDir = TFAR::getServerDataDirectory()->getClientDataDirectory(serverConnectionHandlerID);
+        if (TFAR::getInstance().getCurrentlyInGame() && clientDataDir && clientDataDir->myClientData && clientDataDir->myClientData->clientTalkingNow) {
+            const auto command = "VOLUME\t" + getMyNickname(serverConnectionHandlerID) + "\t" + std::to_string(TFAR::getInstance().m_gameData.myVoiceVolume) + "\ttrue";
+            sendPluginCommand(serverConnectionHandlerID, TFAR::getInstance().getPluginID(), command, PluginCommandTarget_CLIENT, { clientID });
+        }
     } else if (getInstance().serverData[serverConnectionHandlerID].myLastKnownChannel == oldChannel) {
         if (getInstance().serverData[serverConnectionHandlerID].getClientMuteStatus(clientID))
             setClientMute(serverConnectionHandlerID, clientID, false); //Unmute him if he is muted

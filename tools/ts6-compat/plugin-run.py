@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
-"""End-to-end check of the real TFAR plugin on a TeamSpeak 6 server (or, as a control, teamspeak:latest): bravo talks all the time, a stand-in for Arma
-moves the two players and keys bravo's radio, and the test measures what alpha hears.
+"""End-to-end check of the real TFAR plugin on a TeamSpeak 6 server (or, as a control, teamspeak:latest):
+bravo talks all the time, a stand-in for Arma moves the two players and keys bravo's radio, and the test measures
+what alpha hears.
 Needs build/gh/task_force_radio_win64/TFAR_win64.dll (gh run download) and an ARM host (Box64).
-Usage: plugin-run.py [SERVER_IMAGE]; CPUS=0-4 pins the containers. Running it accepts TeamSpeak's licence and terms."""
+Usage: plugin-run.py [SERVER_IMAGE]; CPUS=0-4 pins the containers, FIRST=alpha|bravo sets who is in the channel first. Running it accepts TeamSpeak's licence and terms."""
 import array, math, os, pathlib, secrets, socket, subprocess, sys, tempfile, time, urllib.parse, urllib.request, json
 
 image = sys.argv[1] if len(sys.argv) > 1 else "teamspeaksystems/teamspeak6-server:latest"
@@ -68,13 +69,16 @@ try:
         time.sleep(1)
     else: sys.exit(f"could not create the channel: {answer}")
 
-    for me, other in (("alpha", "bravo"), ("bravo", "alpha")):
+    up = True
+    # FIRST=bravo: alpha joins the channel while bravo is in the middle of talking; FIRST=alpha: the other way round
+    first = os.environ.get("FIRST", "bravo"); second = {"alpha": "bravo", "bravo": "alpha"}[first]
+    for me, other in ((first, second), (second, first)):
         command(me, 10, 100, 0)
         docker("run", "-d", "--name", f"{net}-{me}", "--network", net, *pin, "--shm-size", "512m", "-e", f"ME={me}", "-e", f"OTHER={other}",
                "-e", f"SERVER={net}-server", *(["-e", "TALKS=1"] if me == "bravo" else []), "-v", f"{out}:/out", "tfar-plugin-client")
 
-    up = all([wait(f"{w}: plugin answers the game", lambda: status(w)[0] == "PONG") and
-              wait(f"{w}: moved into TaskForceRadio", lambda: status(w)[3] == "TaskForceRadio", 40) for w in ("alpha", "bravo")])
+        up = up and wait(f"{me}: plugin answers the game", lambda: status(me)[0] == "PONG") and \
+            wait(f"{me}: moved into TaskForceRadio", lambda: status(me)[3] == "TaskForceRadio", 40)
     if up:
         print("plugin", status("alpha")[1], "on server", repr(status("alpha")[2]))
         time.sleep(4)
