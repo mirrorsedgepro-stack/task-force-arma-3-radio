@@ -4,10 +4,12 @@ on:
   push:
     paths:
       - ts/**
+      - .gitmodules
       - .github/workflows/plugin.yml
   pull_request:
     paths:
       - ts/**
+      - .gitmodules
 
 permissions:
   contents: read
