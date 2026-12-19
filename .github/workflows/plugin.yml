@@ -21,7 +21,7 @@ jobs:
       - name: Setup MSBuild
         uses: microsoft/setup-msbuild@v2
       - name: Build the 64-bit plugin
-        run: msbuild ts/src/task_force_radio_plugin.vcxproj /m /nologo /verbosity:minimal /p:Configuration=Release /p:Platform=x64 /p:OutDir=${{ github.workspace }}\out\
+        run: msbuild ts/src/task_force_radio_plugin.vcxproj /m /nologo /verbosity:minimal /p:Configuration=Release /p:Platform=x64 /p:WindowsTargetPlatformVersion=10.0 /p:OutDir=${{ github.workspace }}\out\
       - name: Keep the plugin
         uses: actions/upload-artifact@v4
         with:
