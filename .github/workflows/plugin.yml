@@ -18,6 +18,8 @@ jobs:
     steps:
       - name: Checkout the source code
         uses: actions/checkout@v6
+        with:
+          submodules: true
       - name: Setup MSBuild
         uses: microsoft/setup-msbuild@v2
       - name: Build the 64-bit plugin
