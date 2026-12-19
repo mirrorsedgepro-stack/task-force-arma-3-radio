@@ -39,6 +39,9 @@
 > Every release of [TFAR](http://radio.task-force.ru/en/) includes the most recent version of [СBA](http://www.armaholic.com/page.php?id=18767) – Community Base Addons. If you already have CBA installed, but uncertain about its version, then it's better to let Windows replace the existing folder.
 
 
+### TeamSpeak 6
+TFAR works on a **TeamSpeak 6 server** with the normal plugin, as long as every player uses the **TeamSpeak 3 client** (3.6 or later). The TeamSpeak 6 client cannot load TeamSpeak 3 plugins, so a player using it has no radio. Tested with client 3.6.2 on server 6.0.0-beta15.1; `tools/ts6-compat/run.sh` repeats the check on any server image.
+
 ### Operation modes
 The plugin supports two operation modes – **serious** and a **lightweight** mode.
 
