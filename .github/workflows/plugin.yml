@@ -1,0 +1,30 @@
+name: TeamSpeak plugin
+
+on:
+  push:
+    paths:
+      - ts/**
+      - .github/workflows/plugin.yml
+  pull_request:
+    paths:
+      - ts/**
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-2022
+    steps:
+      - name: Checkout the source code
+        uses: actions/checkout@v6
+      - name: Setup MSBuild
+        uses: microsoft/setup-msbuild@v2
+      - name: Build the 64-bit plugin
+        run: msbuild ts/src/task_force_radio_plugin.vcxproj /m /nologo /verbosity:minimal /p:Configuration=Release /p:Platform=x64 /p:OutDir=${{ github.workspace }}\out\
+      - name: Keep the plugin
+        uses: actions/upload-artifact@v4
+        with:
+          name: task_force_radio_win64
+          path: out/*.dll
+          if-no-files-found: error
